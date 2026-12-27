@@ -85,4 +85,86 @@
     <p class="app-subtitle" data-en="Buying used? Keep your eyes open" data-bn="পুরনো ফোন কিনছেন? চোখ-কান খোলা রাখুন">Buying used? Keep your eyes open</p>
     <div class="menu-grid">
       <div class="menu-item" onclick="nav('page-check')"><div class="menu-icon bg-green">🔍</div><span class="menu-label" data-en="Check a phone" data-bn="ফোন যাচাই">Check a phone</span></div>
-      <div class="menu-item" onclick="nav('page-tips')"><div class="menu-icon bg-yellow">💡</div><span class="menu-label" data-en="Care tips" data-bn="ফোনের যত্ন">Care tips</span></div>
+      <div class="menu-item" onclick="nav('page-tips')"><div class="menu-icon bg-yellow">💡</div><span class="menu-label" data-en="Care tips" data-bn="ফোনের যত্ন">Care tips</span></div
+                                                                                                                                                                                 ---
+
+### Part 2 (এর ঠিক নিচেই এটি কপি করে পেস্ট করুন):
+
+```html
+  <div id="page-check" class="page">
+    <div class="top-bar"><button class="back-btn" onclick="nav('page-home')">← Back</button></div>
+    <h2 style="font-size:22px;margin-bottom:4px;">Check the phone</h2>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">Tick everything that matches</p>
+    <div class="card">
+      <div class="input-group"><label>ফোনের মডেল (Brand & Model)</label><input type="text" id="inp-model" placeholder="যেমন: Samsung Galaxy A52"></div>
+      <div class="input-group"><label>দাম (Price)</label><input type="text" id="inp-price" placeholder="যেমন: 15,000 Tk"></div>
+      <div class="input-group" style="margin-bottom:0;"><label>IMEI নম্বর (*#06# ডায়াল করে দেখুন)</label><input type="text" id="inp-imei" placeholder="১৫ ডিজিটের IMEI নম্বর লিখুন"></div>
+    </div>
+    <label class="check-item"><input type="checkbox" class="chk-verify" value="1"><div><div class="check-title">IMEI matches</div><div class="check-desc">Dial *#06# and match with the box</div></div></label>
+    <label class="check-item"><input type="checkbox" class="chk-verify" value="1"><div><div class="check-title">16002 registration</div><div class="check-desc">SMS "KYD IMEI" to 16002 and check reply</div></div></label>
+    <label class="check-item"><input type="checkbox" class="chk-verify" value="1"><div><div class="check-title">SIM & NID check</div><div class="check-desc">Dial *16001# on seller's phone to check NID</div></div></label>
+    <label class="check-item"><input type="checkbox" class="chk-verify" value="1"><div><div class="check-title">Seller consent</div><div class="check-desc">Seller agrees to record a short video</div></div></label>
+    <div class="dashed-box" onclick="nav('page-video')">📷 Take photo and video with consent</div>
+    <button class="btn-primary" onclick="calculateResult()">See result</button>
+  </div>
+  <div id="page-result" class="page">
+    <div class="top-bar"><button class="back-btn" onclick="nav('page-check')">← Back</button></div>
+    <h2 style="font-size:22px;margin-bottom:14px;">Check result</h2>
+    <div id="risk-box" class="risk-banner"><h3 id="risk-title" style="font-size:18px;margin-bottom:3px;">Medium risk</h3><p id="risk-sub" style="font-size:13.5px;font-weight:600;">2 of 4 matched</p></div>
+    <p style="font-size:13px;font-weight:700;margin-bottom:8px;">সতর্কতা (যদি কোনোটি বাদ পড়ে):</p>
+    <div class="card"><h4 style="color:#c53030;margin-bottom:4px;">IMEI না মিললে</h4><p>বক্সটি অন্য ফোনের হতে পারে অথবা ফোনটি চোরাই/ক্লোন হতে পারে। এমন ফোন কেনা থেকে বিরত থাকুন।</p></div>
+    <div class="card"><h4 style="color:#c53030;margin-bottom:4px;">16002 রেজিস্ট্রেশন না থাকলে</h4><p>ফোনটি আনঅফিশিয়াল হতে পারে এবং ভবিষ্যতে নেটওয়ার্ক বন্ধ হয়ে যেতে পারে।</p></div>
+    <button class="btn-primary" style="margin-bottom:10px;" onclick="savePhoneDetails()">💾 Save details</button>
+    <button class="btn-outline" style="width:100%;padding:13px;border-radius:14px;" onclick="nav('page-home')">Go home</button>
+  </div>
+  <div id="page-myphones" class="page">
+    <div class="top-bar"><button class="back-btn" onclick="nav('page-home')">← Back</button></div>
+    <h2 style="font-size:22px;margin-bottom:4px;">My checked phones</h2>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">আপনার যাচাই করা ফোনের তালিকা</p>
+    <div id="saved-phones-list"></div>
+    <button class="fab" onclick="nav('page-check')">+</button>
+  </div>
+  <div id="page-friends" class="page">
+    <div class="top-bar"><button class="back-btn" onclick="nav('page-home')">← Back</button><div style="display:flex;gap:6px;"><button class="btn-outline" onclick="nav('page-requests')">Accept <span style="background:#c53030;color:#fff;padding:1px 6px;border-radius:10px;font-size:11px;">2</span></button><button class="btn-outline" style="background:var(--primary);color:#fff;border:none;" onclick="nav('page-addfriend')">👤+ Add friend</button></div></div>
+    <h2 style="font-size:24px;margin-bottom:14px;">Friends & Support</h2>
+    <p style="font-size:13px;font-weight:700;color:var(--text-muted);margin-bottom:8px;">Chats</p>
+    <div class="chat-row" onclick="openChat('ai')"><div class="avatar-ai">🎧</div><div><div style="font-weight:700;font-size:15px;">AI & support chat</div><div style="font-size:12.5px;color:var(--text-muted);">ফোনের যেকোনো সমস্যা নিয়ে Gemini AI ও অ্যাডমিনকে প্রশ্ন করুন</div></div></div>
+    <div class="chat-row" onclick="openChat('friend')"><div class="avatar-user">😊</div><div><div style="font-weight:700;font-size:15px;">Friend chat (User 2)</div><div style="font-size:12.5px;color:var(--text-muted);">Talk with your friends safely</div></div></div>
+    <div class="info-notice">🔒 Your phone number stays hidden. Chat starts only after a request is accepted.</div>
+  </div>
+  <div id="page-chat" class="page">
+    <div class="top-bar"><button class="back-btn" onclick="nav('page-friends')">← Back</button><div style="font-weight:700;font-size:15px;" id="chat-header-title">AI & Support Chat</div><div style="display:flex;gap:5px;"><button class="btn-outline" style="padding:4px 10px;font-size:11px;" onclick="setGeminiKeyPrompt()">🔑 AI Key</button><button class="btn-outline" style="padding:4px 10px;font-size:11px;color:#c53030;" onclick="alert('Reported to Admin')">Report</button></div></div>
+    <div style="background:#fefcbf;padding:8px 12px;border-radius:10px;font-size:11.5px;color:#744210;margin-bottom:8px;">⚠️ Never share OTP, password or NID. Do not send money in advance.</div>
+    <div id="ai-chips" class="chip-row"><span class="chip" onclick="sendQuickMsg('ফোনের ব্যাটারি দ্রুত শেষ হয় কেন?')">🔋 Battery drains fast</span><span class="chip" onclick="sendQuickMsg('ফোন অতিরিক্ত গরম হলে কী করব?')">🌡️ Phone gets hot</span><span class="chip" onclick="sendQuickMsg('চোরাই ফোন চেনার উপায় কী?')">🚨 Spot stolen phone?</span></div>
+    <div class="chat-messages" id="chat-box"></div>
+    <div class="chat-input-box"><input type="text" id="chat-input" placeholder="এখানে প্রশ্ন বা মেসেজ লিখুন..." onkeypress="if(event.key==='Enter') sendMessage()"><button onclick="sendMessage()">Send</button></div>
+  </div>
+  <div id="page-addfriend" class="page">
+    <div class="top-bar"><button class="back-btn" onclick="nav('page-friends')">← Back</button></div>
+    <h2 style="font-size:22px;margin-bottom:14px;">Add friend</h2>
+    <div class="input-group"><input type="text" placeholder="Search by ID name (e.g. User 3)"></div>
+    <div class="chat-row" style="justify-content:space-between;"><div style="display:flex;align-items:center;gap:10px;"><div class="avatar-user">🙂</div><strong>User 3</strong></div><button class="btn-outline" style="background:var(--primary);color:#fff;border:none;" onclick="alert('Friend request sent to User 3!')">Add friend</button></div>
+  </div>
+  <div id="page-requests" class="page">
+    <div class="top-bar"><button class="back-btn" onclick="nav('page-friends')">← Back</button></div>
+    <h2 style="font-size:22px;margin-bottom:14px;">Friend requests (2)</h2>
+    <div class="card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;"><div class="avatar-user">😊</div><strong>User 1</strong></div><div style="display:flex;gap:10px;"><button class="btn-primary" style="padding:10px;" onclick="alert('Accepted User 1!')">Accept</button><button class="btn-outline" style="flex:1;" onclick="alert('Deleted')">Delete</button></div></div>
+    <div class="card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;"><div class="avatar-user">🙂</div><strong>User 4</strong></div><div style="display:flex;gap:10px;"><button class="btn-primary" style="padding:10px;" onclick="alert('Accepted User 4!')">Accept</button><button class="btn-outline" style="flex:1;" onclick="alert('Deleted')">Delete</button></div></div>
+  </div>
+  <div id="page-tips" class="page">
+    <div class="top-bar"><button class="back-btn" onclick="nav('page-home')">← Back</button></div>
+    <h2 style="font-size:22px;margin-bottom:14px;">💡 Phone Care & Buying Tips</h2>
+    <div class="card"><h3>১. কেনার আগে জরুরি সতর্কতা</h3><ul><li>কখনোই অগ্রিম টাকা (Advance) পাঠাবেন না।</li><li>পাবলিক প্লেসে বা দিনের আলোতে ফোন হাতে নিয়ে চেক করুন।</li><li>বিক্রেতার এনআইডি (NID) কার্ডের ছবি ও ফোনের বক্সের IMEI মিলিয়ে নিন।</li></ul></div>
+    <div class="card"><h3>২. ব্যাটারি ও ফোন ভালো রাখার উপায়</h3><ul><li>ফোনের চার্জ ২০% এর নিচে নামার আগেই চার্জ দিন এবং ৮৫-৯০% হলে খুলে ফেলুন।</li><li>সবসময় অরিজিনাল চার্জার ব্যবহার করুন এবং চার্জে দিয়ে গেম খেলবেন না।</li><li>অপ্রয়োজনীয় লোকেশন ও ব্যাকগ্রাউন্ড অ্যাপ বন্ধ রাখুন।</li></ul></div>
+  </div>
+  <div id="page-lost" class="page">
+    <div class="top-bar"><button class="back-btn" onclick="nav('page-home')">← Back</button></div>
+    <h2 style="font-size:22px;margin-bottom:14px;color:#c53030;">⚠️ Lost or Stolen Phone Guide</h2>
+    <div class="card"><h3>ফোন হারিয়ে গেলে বা চুরি হলে করণীয়:</h3><ul><li><strong>ধাপ ১ (সিম বন্ধ):</strong> দ্রুত অপারেটর কাস্টমার কেয়ারে কল করে আপনার সিমটি ব্লক করুন।</li><li><strong>ধাপ ২ (জিডি করুন):</strong> নিকটস্থ থানায় গিয়ে ফোনের IMEI নম্বর ও বক্সের কাগজসহ একটি সাধারণ ডায়েরি (GD) করুন।</li><li><strong>ধাপ ৩ (Find My Device):</strong> অন্য ফোন বা কম্পিউটার থেকে Google Find My Device-এ লগইন করে ফোন লক বা ডেটা মুছে ফেলুন।</li></ul></div>
+    <div class="card" style="background:#fff5f5;"><h3 style="color:#c53030;">জরুরি হেল্পলাইন (বাংলাদেশ)</h3><p>জাতীয় জরুরি সেবা: <strong>999</strong><br>বিটিআরসি (BTRC) হেল্পলাইন: <strong>100</strong></p></div>
+  </div>
+  <div id="page-video" class="page">
+    <div class="top-bar"><button class="back-btn" onclick="nav('page-home')">← Back</button></div>
+    <h2 style="font-size:22px;margin-bottom:6px;">📹 Seller Consent Video</h2>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">বিক্রেতার সম্মতিতে ভিডিও ও ছবি তুলে প্রমাণ রাখুন।</p>
+    <div class="card">  
