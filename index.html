@@ -1,170 +1,116 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Phone Check BD - পুরনো ফোন যাচাই</title>
+<title>Phone Check</title>
 <meta name="theme-color" content="#0f6b4e">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<link id="pwa-manifest" rel="manifest">
 <style>
-  :root { --primary: #0f6b4e; --bg-home: linear-gradient(180deg, #d8e8f8 0%, #f4f8fb 100%); --text-dark: #1a202c; --text-muted: #4a5568; --card-bg: #ffffff; --border-radius: 16px; }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  :root {
+    --primary: #116b4d;
+    --text-dark: #1a202c;
+    --text-muted: #4a5568;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
   body { background-color: #121212; display: flex; justify-content: center; min-height: 100vh; }
-  #app { width: 100%; max-width: 430px; min-height: 100vh; background: #f8fafc; position: relative; overflow-x: hidden; box-shadow: 0 0 25px rgba(0,0,0,0.5); display: flex; flex-direction: column; }
-  .page { display: none; flex: 1; flex-direction: column; padding: 18px; animation: fadeIn 0.2s ease; }
+  #app {
+    width: 100%; max-width: 412px; min-height: 100vh; background: #fff;
+    position: relative; overflow-x: hidden; box-shadow: 0 0 25px rgba(0,0,0,0.5);
+    display: flex; flex-direction: column;
+  }
+  .page { display: none; flex: 1; flex-direction: column; padding: 18px; position: relative; }
   .page.active { display: flex; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-  .back-btn { color: var(--primary); font-weight: 700; cursor: pointer; font-size: 15px; background: none; border: none; }
-  .lang-btn { background: #fff; border: 1px solid #cbd5e1; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-  #page-home { background: var(--bg-home); }
-  .app-title { color: var(--primary); font-size: 27px; font-weight: 800; cursor: pointer; user-select: none; }
-  .app-subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 18px; }
-  .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 12px 0 22px; }
+
+  /* Top Navigation & Buttons */
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; z-index: 5; }
+  .back-btn { color: var(--primary); font-weight: 600; cursor: pointer; font-size: 14px; background: none; border: none; text-decoration: underline; }
+  .lang-btn { background: #fff; border: 1px solid #cbd5e1; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+
+  .btn-primary {
+    background: var(--primary); color: #fff; border: none; width: 100%; padding: 15px;
+    border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: 0 4px 12px rgba(17, 107, 77, 0.25); z-index: 5;
+  }
+  .btn-pill-green { background: var(--primary); color: #fff; border: none; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn-pill-outline { background: #fff; border: 1px solid #cbd5e1; color: var(--text-dark); padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+  /* 1. HOME PAGE (Exact Match to Screenshot 1) */
+  #page-home { background: linear-gradient(180deg, #d7e5f3 0%, #eaf1f8 100%); overflow: hidden; }
+  .home-art { position: absolute; top: 100px; left: 0; width: 100%; height: 86%; z-index: 1; pointer-events: none; }
+  .home-inner { position: relative; z-index: 3; display: flex; flex-direction: column; flex: 1; }
+  .home-title { color: var(--primary); font-size: 26px; font-weight: 800; cursor: pointer; }
+  .home-sub { color: var(--text-muted); font-size: 13.5px; margin-bottom: 18px; }
+  .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 10px; margin: 8px 0 24px; }
   .menu-item { display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; }
-  .menu-item:active { transform: scale(0.95); }
-  .menu-icon { width: 58px; height: 58px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 26px; color: #fff; margin-bottom: 6px; box-shadow: 0 4px 10px rgba(0,0,0,0.12); }
-  .menu-label { font-size: 12.5px; font-weight: 600; color: var(--text-dark); }
-  .bg-green { background: #147a58; } .bg-yellow { background: #d69e2e; } .bg-blue { background: #2b6cb0; } .bg-purple { background: #6b46c1; } .bg-red { background: #c53030; } .bg-dark { background: #2d3748; }
-  .card { background: var(--card-bg); border-radius: var(--border-radius); padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
-  .card h3 { font-size: 16px; color: var(--primary); margin-bottom: 6px; }
-  .card p, .card li { font-size: 13.5px; color: var(--text-muted); line-height: 1.5; }
-  .card ul { padding-left: 18px; margin-top: 6px; }
-  .btn-primary { background: var(--primary); color: #fff; border: none; width: 100%; padding: 15px; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 12px rgba(15, 107, 78, 0.25); margin-top: auto; }
-  .btn-outline { background: #fff; border: 1.5px solid #cbd5e1; color: var(--text-dark); padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; }
-  #page-check { background: #fef9e7; }
-  .check-item { background: #fff; border-radius: 14px; padding: 13px; margin-bottom: 10px; display: flex; align-items: flex-start; gap: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); cursor: pointer; }
-  .check-item input[type="checkbox"] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--primary); }
-  .check-title { font-weight: 700; font-size: 14px; color: var(--text-dark); }
-  .check-desc { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
-  .dashed-box { border: 1.5px dashed var(--primary); background: rgba(255,255,255,0.8); border-radius: 14px; padding: 13px; text-align: center; color: var(--primary); font-weight: 600; font-size: 14px; cursor: pointer; margin-bottom: 12px; }
-  #page-result { background: #fdf2f2; }
-  .risk-banner { border: 1.5px solid #d69e2e; background: #fefcbf; padding: 14px; border-radius: 14px; margin-bottom: 16px; }
-  .risk-banner.low { border-color: #2f855a; background: #c6f6d5; }
-  .risk-banner.high { border-color: #c53030; background: #fed7d7; }
-  #page-myphones { background: #e6fffa; }
-  .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11.5px; font-weight: 700; margin-top: 6px; }
-  .badge-med { background: #fefcbf; color: #975a16; } .badge-low { background: #c6f6d5; color: #22543d; } .badge-high { background: #fed7d7; color: #822727; }
-  .fab { position: fixed; bottom: 24px; right: calc(50% - 190px); width: 54px; height: 54px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 28px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.25); cursor: pointer; }
-  @media (max-width: 430px) { .fab { right: 20px; } }
-  .input-group { margin-bottom: 11px; }
-  .input-group label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; color: var(--text-dark); }
-  .input-group input { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; }
-  #page-friends, #page-addfriend, #page-requests { background: linear-gradient(180deg, #fff5f7 0%, #edf2f7 100%); }
-  #page-chat { background: #ebf8ff; }
-  .chat-row { background: #fff; border-radius: 14px; padding: 14px; display: flex; align-items: center; gap: 12px; margin-bottom: 10px; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.04); }
-  .avatar-ai { width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, #2b6cb0, #3182ce); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
-  .avatar-user { width: 46px; height: 46px; border-radius: 50%; background: #9ae6b4; color: #22543d; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex-shrink: 0; }
-  .chat-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 10px 0; max-height: 55vh; }
-  .msg { max-width: 82%; padding: 11px 14px; border-radius: 16px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; }
-  .msg-user { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
-  .msg-ai { align-self: flex-start; background: #fff; color: var(--text-dark); border-bottom-left-radius: 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-  .msg-admin { align-self: flex-start; background: #fefcbf; border: 1px solid #d69e2e; color: #744210; border-bottom-left-radius: 4px; }
-  .msg-sender { font-size: 11px; font-weight: 700; margin-bottom: 3px; opacity: 0.85; }
-  .chat-input-box { display: flex; gap: 8px; margin-top: auto; padding-top: 10px; }
-  .chat-input-box input { flex: 1; padding: 12px 16px; border-radius: 24px; border: 1px solid #cbd5e1; outline: none; font-size: 14px; }
-  .chat-input-box button { background: var(--primary); color: #fff; border: none; padding: 0 20px; border-radius: 24px; font-weight: 600; cursor: pointer; }
-  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-  .chip { background: #fff; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 18px; font-size: 12px; cursor: pointer; }
-  .info-notice { background: #fefcbf; padding: 10px 12px; border-radius: 10px; font-size: 12px; color: #744210; margin-top: auto; text-align: center; }
-  .admin-bar { background: #744210; color: #fff; padding: 8px 12px; font-size: 12px; display: none; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .admin-bar.active { display: flex; }
-  #install-banner { background: #1a202c; color: #fff; padding: 10px 14px; display: none; justify-content: space-between; align-items: center; font-size: 13px; }
-  #install-banner button { background: #38a169; color: #fff; border: none; padding: 6px 12px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+  .menu-icon { width: 56px; height: 56px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #fff; margin-bottom: 6px; box-shadow: 0 5px 12px rgba(0,0,0,0.18); }
+  .menu-label { font-size: 12px; font-weight: 700; color: #1a202c; text-shadow: 0 1px 2px rgba(255,255,255,0.9); }
+  .c-green { background: #167c5a; } .c-yellow { background: #d49a2a; } .c-blue { background: #2c6cb0; }
+  .c-purple { background: #6b46c1; } .c-red { background: #c53030; } .c-dark { background: #2d3748; }
+  .home-card { background: rgba(255,255,255,0.93); backdrop-filter: blur(4px); border-radius: 18px; padding: 18px; margin-top: auto; margin-bottom: 16px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+  .home-card h3 { font-size: 15.5px; color: var(--primary); margin-bottom: 5px; }
+  .home-card p, .home-card li { font-size: 13px; color: #334155; line-height: 1.5; }
+  .home-card ul { padding-left: 18px; margin-top: 4px; }
+
+  /* 2. CHECK A PHONE (Exact Match to Screenshot 2) */
+  #page-check { background: linear-gradient(180deg, #fffdf5 0%, #fdf3d7 100%); }
+  .check-card { background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 10px; display: flex; align-items: flex-start; gap: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); cursor: pointer; }
+  .check-card input[type="checkbox"] { width: 19px; height: 19px; margin-top: 3px; accent-color: var(--primary); flex-shrink: 0; }
+  .check-t { font-weight: 700; font-size: 14px; color: var(--text-dark); }
+  .check-d { font-size: 12px; color: var(--text-muted); margin-top: 3px; line-height: 1.4; }
+  .dashed-consent { border: 1.5px dashed var(--primary); background: rgba(255,255,255,0.85); border-radius: 14px; padding: 13px; text-align: center; color: var(--primary); font-weight: 600; font-size: 13.5px; cursor: pointer; margin: 6px 0 8px; }
+
+  /* 3. CHECK RESULT (Exact Match to Screenshot 3) */
+  #page-result { background: linear-gradient(180deg, #fffafa 0%, #fde8e8 100%); }
+  .risk-box { border: 1.5px solid #d69e2e; background: #fefcbf; padding: 14px 16px; border-radius: 14px; margin-bottom: 14px; }
+  .risk-box.low { border-color: #2f855a; background: #c6f6d5; }
+  .risk-box.high { border-color: #c53030; background: #fed7d7; }
+  .warn-item { background: #fff; border-radius: 14px; padding: 13px 15px; margin-bottom: 9px; box-shadow: 0 2px 5px rgba(0,0,0,0.03); }
+  .warn-item h4 { color: #c53030; font-size: 13.5px; margin-bottom: 3px; }
+  .warn-item p { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+
+  /* 4. MY CHECKED PHONES (Exact Match to Screenshot 4) */
+  #page-myphones { background: linear-gradient(180deg, #f0fff4 0%, #dcfce7 100%); }
+  .phone-item { background: #fff; border-radius: 14px; padding: 14px 16px; margin-bottom: 11px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11.5px; font-weight: 700; margin-top: 7px; }
+  .b-med { background: #fefcbf; color: #975a16; } .b-low { background: #c6f6d5; color: #22543d; } .b-high { background: #fed7d7; color: #822727; }
+  .fab-add { width: 52px; height: 52px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 28px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.25); cursor: pointer; align-self: flex-end; margin-top: auto; }
+
+  /* 5. PHONE DETAILS (Exact Match to Screenshot 5) */
+  #page-details { background: linear-gradient(180deg, #f3e8ff 0%, #e0e7ff 100%); }
+  .detail-card { background: #fff; border-radius: 14px; padding: 13px 15px; margin-bottom: 10px; }
+  .detail-card h4 { color: var(--primary); font-size: 14px; margin-bottom: 5px; }
+  .detail-card p { font-size: 12.5px; color: var(--text-muted); line-height: 1.55; }
+
+  /* 6. Q&A HELP (Exact Match to Screenshot 6) */
+  #page-qa { background: linear-gradient(180deg, #e0f2fe 0%, #ecfdf5 100%); }
+  .chip-wrap { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 14px; }
+  .qa-chip { background: #fff; border: 1px solid #cbd5e1; padding: 7px 13px; border-radius: 20px; font-size: 12.5px; cursor: pointer; }
+  .qa-bubble-user { align-self: flex-end; background: var(--primary); color: #fff; padding: 10px 14px; border-radius: 16px; font-size: 13.5px; margin-bottom: 10px; max-width: 82%; }
+  .qa-bubble-ai { background: #fff; padding: 13px 15px; border-radius: 14px; font-size: 13px; color: var(--text-dark); line-height: 1.5; margin-bottom: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+  .qa-bubble-other { background: #fefcbf; padding: 12px 14px; border-radius: 14px; font-size: 12.5px; color: #744210; margin-bottom: 10px; }
+
+  /* 7, 8, 9, 10. FRIENDS, CHAT, ADD FRIEND, REQUESTS */
+  #page-friends, #page-addfriend, #page-requests { background: linear-gradient(180deg, #ffe4e6 0%, #f3e8ff 100%); }
+  #page-chat { background: linear-gradient(180deg, #e0f2fe 0%, #fef9c3 100%); }
+  .list-card { background: #fff; border-radius: 14px; padding: 13px 15px; display: flex; align-items: center; gap: 12px; margin-bottom: 10px; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.04); }
+  .av-support { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #2563eb, #3b82f6); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .av-smile { width: 44px; height: 44px; border-radius: 50%; background: #86efac; color: #14532d; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .chat-box { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; padding: 8px 0; max-height: 56vh; }
+  .msg-in { align-self: flex-start; background: #fff; padding: 10px 14px; border-radius: 16px; font-size: 13.5px; max-width: 80%; line-height: 1.45; white-space: pre-wrap; }
+  .msg-out { align-self: flex-end; background: var(--primary); color: #fff; padding: 10px 14px; border-radius: 16px; font-size: 13.5px; max-width: 80%; line-height: 1.45; }
+  .msg-adm { align-self: flex-start; background: #fefcbf; border: 1px solid #d69e2e; color: #744210; padding: 10px 14px; border-radius: 16px; font-size: 13.5px; max-width: 80%; }
+  .input-bar { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
+  .input-bar input { flex: 1; padding: 11px 15px; border-radius: 22px; border: 1px solid #cbd5e1; outline: none; font-size: 13.5px; }
+  .notice-yellow { background: #fefcbf; padding: 10px 12px; border-radius: 12px; font-size: 12px; color: #744210; line-height: 1.4; }
+  .admin-strip { background: #744210; color: #fff; padding: 6px 12px; font-size: 12px; display: none; justify-content: space-between; align-items: center; z-index: 20; }
+  .admin-strip.active { display: flex; }
+  .field-inp { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13.5px; margin-top: 4px; margin-bottom: 10px; }
 </style>
 </head>
 <body>
 <div id="app">
-  <div id="install-banner"><span>📲 ফোনে অ্যাপটি ফ্রি ইনস্টল করুন</span><button id="btn-install">Install</button></div>
-  <div id="admin-bar" class="admin-bar"><span>👑 Admin Mode চালু</span><div style="display:flex;gap:6px;"><button onclick="setGeminiKeyPrompt()" style="background:#3182ce;color:#fff;border:none;padding:4px 8px;border-radius:4px;font-size:11px;cursor:pointer;">🔑 Gemini Key সেট করুন</button><button onclick="toggleAdmin()" style="background:#fff;color:#000;border:none;padding:4px 8px;border-radius:4px;font-size:11px;cursor:pointer;">বন্ধ</button></div></div>
-  <div id="page-home" class="page active">
-    <div class="top-bar"><div></div><button class="lang-btn" onclick="toggleLang()">🌐 <span id="lang-text">বাংলা</span></button></div>
-    <h1 class="app-title" onclick="handleSecretAdminTap()" data-en="Phone Check BD" data-bn="ফোন চেক বিডি (Phone Check)">Phone Check BD</h1>
-    <p class="app-subtitle" data-en="Buying used? Keep your eyes open" data-bn="পুরনো ফোন কিনছেন? চোখ-কান খোলা রাখুন">Buying used? Keep your eyes open</p>
-    <div class="menu-grid">
-      <div class="menu-item" onclick="nav('page-check')"><div class="menu-icon bg-green">🔍</div><span class="menu-label" data-en="Check a phone" data-bn="ফোন যাচাই">Check a phone</span></div>
-      <div class="menu-item" onclick="nav('page-tips')"><div class="menu-icon bg-yellow">💡</div><span class="menu-label" data-en="Care tips" data-bn="ফোনের যত্ন">Care tips</span></div
-                                                                                                                                                                                 ---
-
-### Part 2 (এর ঠিক নিচেই এটি কপি করে পেস্ট করুন):
-
-```html
-  <div id="page-check" class="page">
-    <div class="top-bar"><button class="back-btn" onclick="nav('page-home')">← Back</button></div>
-    <h2 style="font-size:22px;margin-bottom:4px;">Check the phone</h2>
-    <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">Tick everything that matches</p>
-    <div class="card">
-      <div class="input-group"><label>ফোনের মডেল (Brand & Model)</label><input type="text" id="inp-model" placeholder="যেমন: Samsung Galaxy A52"></div>
-      <div class="input-group"><label>দাম (Price)</label><input type="text" id="inp-price" placeholder="যেমন: 15,000 Tk"></div>
-      <div class="input-group" style="margin-bottom:0;"><label>IMEI নম্বর (*#06# ডায়াল করে দেখুন)</label><input type="text" id="inp-imei" placeholder="১৫ ডিজিটের IMEI নম্বর লিখুন"></div>
-    </div>
-    <label class="check-item"><input type="checkbox" class="chk-verify" value="1"><div><div class="check-title">IMEI matches</div><div class="check-desc">Dial *#06# and match with the box</div></div></label>
-    <label class="check-item"><input type="checkbox" class="chk-verify" value="1"><div><div class="check-title">16002 registration</div><div class="check-desc">SMS "KYD IMEI" to 16002 and check reply</div></div></label>
-    <label class="check-item"><input type="checkbox" class="chk-verify" value="1"><div><div class="check-title">SIM & NID check</div><div class="check-desc">Dial *16001# on seller's phone to check NID</div></div></label>
-    <label class="check-item"><input type="checkbox" class="chk-verify" value="1"><div><div class="check-title">Seller consent</div><div class="check-desc">Seller agrees to record a short video</div></div></label>
-    <div class="dashed-box" onclick="nav('page-video')">📷 Take photo and video with consent</div>
-    <button class="btn-primary" onclick="calculateResult()">See result</button>
-  </div>
-  <div id="page-result" class="page">
-    <div class="top-bar"><button class="back-btn" onclick="nav('page-check')">← Back</button></div>
-    <h2 style="font-size:22px;margin-bottom:14px;">Check result</h2>
-    <div id="risk-box" class="risk-banner"><h3 id="risk-title" style="font-size:18px;margin-bottom:3px;">Medium risk</h3><p id="risk-sub" style="font-size:13.5px;font-weight:600;">2 of 4 matched</p></div>
-    <p style="font-size:13px;font-weight:700;margin-bottom:8px;">সতর্কতা (যদি কোনোটি বাদ পড়ে):</p>
-    <div class="card"><h4 style="color:#c53030;margin-bottom:4px;">IMEI না মিললে</h4><p>বক্সটি অন্য ফোনের হতে পারে অথবা ফোনটি চোরাই/ক্লোন হতে পারে। এমন ফোন কেনা থেকে বিরত থাকুন।</p></div>
-    <div class="card"><h4 style="color:#c53030;margin-bottom:4px;">16002 রেজিস্ট্রেশন না থাকলে</h4><p>ফোনটি আনঅফিশিয়াল হতে পারে এবং ভবিষ্যতে নেটওয়ার্ক বন্ধ হয়ে যেতে পারে।</p></div>
-    <button class="btn-primary" style="margin-bottom:10px;" onclick="savePhoneDetails()">💾 Save details</button>
-    <button class="btn-outline" style="width:100%;padding:13px;border-radius:14px;" onclick="nav('page-home')">Go home</button>
-  </div>
-  <div id="page-myphones" class="page">
-    <div class="top-bar"><button class="back-btn" onclick="nav('page-home')">← Back</button></div>
-    <h2 style="font-size:22px;margin-bottom:4px;">My checked phones</h2>
-    <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">আপনার যাচাই করা ফোনের তালিকা</p>
-    <div id="saved-phones-list"></div>
-    <button class="fab" onclick="nav('page-check')">+</button>
-  </div>
-  <div id="page-friends" class="page">
-    <div class="top-bar"><button class="back-btn" onclick="nav('page-home')">← Back</button><div style="display:flex;gap:6px;"><button class="btn-outline" onclick="nav('page-requests')">Accept <span style="background:#c53030;color:#fff;padding:1px 6px;border-radius:10px;font-size:11px;">2</span></button><button class="btn-outline" style="background:var(--primary);color:#fff;border:none;" onclick="nav('page-addfriend')">👤+ Add friend</button></div></div>
-    <h2 style="font-size:24px;margin-bottom:14px;">Friends & Support</h2>
-    <p style="font-size:13px;font-weight:700;color:var(--text-muted);margin-bottom:8px;">Chats</p>
-    <div class="chat-row" onclick="openChat('ai')"><div class="avatar-ai">🎧</div><div><div style="font-weight:700;font-size:15px;">AI & support chat</div><div style="font-size:12.5px;color:var(--text-muted);">ফোনের যেকোনো সমস্যা নিয়ে Gemini AI ও অ্যাডমিনকে প্রশ্ন করুন</div></div></div>
-    <div class="chat-row" onclick="openChat('friend')"><div class="avatar-user">😊</div><div><div style="font-weight:700;font-size:15px;">Friend chat (User 2)</div><div style="font-size:12.5px;color:var(--text-muted);">Talk with your friends safely</div></div></div>
-    <div class="info-notice">🔒 Your phone number stays hidden. Chat starts only after a request is accepted.</div>
-  </div>
-  <div id="page-chat" class="page">
-    <div class="top-bar"><button class="back-btn" onclick="nav('page-friends')">← Back</button><div style="font-weight:700;font-size:15px;" id="chat-header-title">AI & Support Chat</div><div style="display:flex;gap:5px;"><button class="btn-outline" style="padding:4px 10px;font-size:11px;" onclick="setGeminiKeyPrompt()">🔑 AI Key</button><button class="btn-outline" style="padding:4px 10px;font-size:11px;color:#c53030;" onclick="alert('Reported to Admin')">Report</button></div></div>
-    <div style="background:#fefcbf;padding:8px 12px;border-radius:10px;font-size:11.5px;color:#744210;margin-bottom:8px;">⚠️ Never share OTP, password or NID. Do not send money in advance.</div>
-    <div id="ai-chips" class="chip-row"><span class="chip" onclick="sendQuickMsg('ফোনের ব্যাটারি দ্রুত শেষ হয় কেন?')">🔋 Battery drains fast</span><span class="chip" onclick="sendQuickMsg('ফোন অতিরিক্ত গরম হলে কী করব?')">🌡️ Phone gets hot</span><span class="chip" onclick="sendQuickMsg('চোরাই ফোন চেনার উপায় কী?')">🚨 Spot stolen phone?</span></div>
-    <div class="chat-messages" id="chat-box"></div>
-    <div class="chat-input-box"><input type="text" id="chat-input" placeholder="এখানে প্রশ্ন বা মেসেজ লিখুন..." onkeypress="if(event.key==='Enter') sendMessage()"><button onclick="sendMessage()">Send</button></div>
-  </div>
-  <div id="page-addfriend" class="page">
-    <div class="top-bar"><button class="back-btn" onclick="nav('page-friends')">← Back</button></div>
-    <h2 style="font-size:22px;margin-bottom:14px;">Add friend</h2>
-    <div class="input-group"><input type="text" placeholder="Search by ID name (e.g. User 3)"></div>
-    <div class="chat-row" style="justify-content:space-between;"><div style="display:flex;align-items:center;gap:10px;"><div class="avatar-user">🙂</div><strong>User 3</strong></div><button class="btn-outline" style="background:var(--primary);color:#fff;border:none;" onclick="alert('Friend request sent to User 3!')">Add friend</button></div>
-  </div>
-  <div id="page-requests" class="page">
-    <div class="top-bar"><button class="back-btn" onclick="nav('page-friends')">← Back</button></div>
-    <h2 style="font-size:22px;margin-bottom:14px;">Friend requests (2)</h2>
-    <div class="card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;"><div class="avatar-user">😊</div><strong>User 1</strong></div><div style="display:flex;gap:10px;"><button class="btn-primary" style="padding:10px;" onclick="alert('Accepted User 1!')">Accept</button><button class="btn-outline" style="flex:1;" onclick="alert('Deleted')">Delete</button></div></div>
-    <div class="card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;"><div class="avatar-user">🙂</div><strong>User 4</strong></div><div style="display:flex;gap:10px;"><button class="btn-primary" style="padding:10px;" onclick="alert('Accepted User 4!')">Accept</button><button class="btn-outline" style="flex:1;" onclick="alert('Deleted')">Delete</button></div></div>
-  </div>
-  <div id="page-tips" class="page">
-    <div class="top-bar"><button class="back-btn" onclick="nav('page-home')">← Back</button></div>
-    <h2 style="font-size:22px;margin-bottom:14px;">💡 Phone Care & Buying Tips</h2>
-    <div class="card"><h3>১. কেনার আগে জরুরি সতর্কতা</h3><ul><li>কখনোই অগ্রিম টাকা (Advance) পাঠাবেন না।</li><li>পাবলিক প্লেসে বা দিনের আলোতে ফোন হাতে নিয়ে চেক করুন।</li><li>বিক্রেতার এনআইডি (NID) কার্ডের ছবি ও ফোনের বক্সের IMEI মিলিয়ে নিন।</li></ul></div>
-    <div class="card"><h3>২. ব্যাটারি ও ফোন ভালো রাখার উপায়</h3><ul><li>ফোনের চার্জ ২০% এর নিচে নামার আগেই চার্জ দিন এবং ৮৫-৯০% হলে খুলে ফেলুন।</li><li>সবসময় অরিজিনাল চার্জার ব্যবহার করুন এবং চার্জে দিয়ে গেম খেলবেন না।</li><li>অপ্রয়োজনীয় লোকেশন ও ব্যাকগ্রাউন্ড অ্যাপ বন্ধ রাখুন।</li></ul></div>
-  </div>
-  <div id="page-lost" class="page">
-    <div class="top-bar"><button class="back-btn" onclick="nav('page-home')">← Back</button></div>
-    <h2 style="font-size:22px;margin-bottom:14px;color:#c53030;">⚠️ Lost or Stolen Phone Guide</h2>
-    <div class="card"><h3>ফোন হারিয়ে গেলে বা চুরি হলে করণীয়:</h3><ul><li><strong>ধাপ ১ (সিম বন্ধ):</strong> দ্রুত অপারেটর কাস্টমার কেয়ারে কল করে আপনার সিমটি ব্লক করুন।</li><li><strong>ধাপ ২ (জিডি করুন):</strong> নিকটস্থ থানায় গিয়ে ফোনের IMEI নম্বর ও বক্সের কাগজসহ একটি সাধারণ ডায়েরি (GD) করুন।</li><li><strong>ধাপ ৩ (Find My Device):</strong> অন্য ফোন বা কম্পিউটার থেকে Google Find My Device-এ লগইন করে ফোন লক বা ডেটা মুছে ফেলুন।</li></ul></div>
-    <div class="card" style="background:#fff5f5;"><h3 style="color:#c53030;">জরুরি হেল্পলাইন (বাংলাদেশ)</h3><p>জাতীয় জরুরি সেবা: <strong>999</strong><br>বিটিআরসি (BTRC) হেল্পলাইন: <strong>100</strong></p></div>
-  </div>
-  <div id="page-video" class="page">
-    <div class="top-bar"><button class="back-btn" onclick="nav('page-home')">← Back</button></div>
-    <h2 style="font-size:22px;margin-bottom:6px;">📹 Seller Consent Video</h2>
-    <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">বিক্রেতার সম্মতিতে ভিডিও ও ছবি তুলে প্রমাণ রাখুন।</p>
-    <div class="card">  
+  <!-- Secret Admin Strip (Tap "Phone Check" 5 times) -->
+  <div id="admin-strip" class="admin-strip">
+    <span>👑 Admin Mode ON</span>
+    <div>
