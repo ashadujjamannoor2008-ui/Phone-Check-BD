@@ -9,14 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link id="pwa-manifest" rel="manifest">
 <style>
-  :root {
-    --primary: #0f6b4e;
-    --bg-home: linear-gradient(180deg, #d8e8f8 0%, #f4f8fb 100%);
-    --text-dark: #1a202c;
-    --text-muted: #4a5568;
-    --card-bg: #ffffff;
-    --border-radius: 16px;
-  }
+  :root { --primary: #0f6b4e; --bg-home: linear-gradient(180deg, #d8e8f8 0%, #f4f8fb 100%); --text-dark: #1a202c; --text-muted: #4a5568; --card-bg: #ffffff; --border-radius: 16px; }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
   body { background-color: #121212; display: flex; justify-content: center; min-height: 100vh; }
   #app { width: 100%; max-width: 430px; min-height: 100vh; background: #f8fafc; position: relative; overflow-x: hidden; box-shadow: 0 0 25px rgba(0,0,0,0.5); display: flex; flex-direction: column; }
@@ -84,17 +77,8 @@
 </head>
 <body>
 <div id="app">
-  <div id="install-banner">
-    <span>📲 ফোনে অ্যাপটি ফ্রি ইনস্টল করুন</span>
-    <button id="btn-install">Install</button>
-  </div>
-  <div id="admin-bar" class="admin-bar">
-    <span>👑 Admin Mode চালু</span>
-    <div style="display:flex;gap:6px;">
-      <button onclick="setGeminiKeyPrompt()" style="background:#3182ce;color:#fff;border:none;padding:4px 8px;border-radius:4px;font-size:11px;cursor:pointer;">🔑 Gemini Key সেট করুন</button>
-      <button onclick="toggleAdmin()" style="background:#fff;color:#000;border:none;padding:4px 8px;border-radius:4px;font-size:11px;cursor:pointer;">বন্ধ</button>
-    </div>
-  </div>
+  <div id="install-banner"><span>📲 ফোনে অ্যাপটি ফ্রি ইনস্টল করুন</span><button id="btn-install">Install</button></div>
+  <div id="admin-bar" class="admin-bar"><span>👑 Admin Mode চালু</span><div style="display:flex;gap:6px;"><button onclick="setGeminiKeyPrompt()" style="background:#3182ce;color:#fff;border:none;padding:4px 8px;border-radius:4px;font-size:11px;cursor:pointer;">🔑 Gemini Key সেট করুন</button><button onclick="toggleAdmin()" style="background:#fff;color:#000;border:none;padding:4px 8px;border-radius:4px;font-size:11px;cursor:pointer;">বন্ধ</button></div></div>
   <div id="page-home" class="page active">
     <div class="top-bar"><div></div><button class="lang-btn" onclick="toggleLang()">🌐 <span id="lang-text">বাংলা</span></button></div>
     <h1 class="app-title" onclick="handleSecretAdminTap()" data-en="Phone Check BD" data-bn="ফোন চেক বিডি (Phone Check)">Phone Check BD</h1>
